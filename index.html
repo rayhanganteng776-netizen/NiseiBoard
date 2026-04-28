@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NiSei Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --green:#22c55e;--green-dark:#16a34a;--green-light:#dcfce7;
+    --red:#ef4444;--red-dark:#dc2626;--red-light:#fee2e2;
+    --purple:#a855f7;--purple-dark:#9333ea;--purple-light:#f3e8ff;
+    --cream:#fffef0;--bg:#f8f7f0;--text:#1a1a2e;--text-muted:#6b7280;
+    --white:#ffffff;--border:#e5e7eb;--shadow:0 4px 24px rgba(0,0,0,0.08);
+  }
+  body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+  /* LOGIN MODAL */
+  .login-modal-box{
+    background:var(--white);border-radius:24px;padding:2.5rem;width:min(420px,100%);
+    box-shadow:0 8px 40px rgba(0,0,0,.18);border:2px solid var(--border);
+    animation:slideUp .22s ease-out;
+  }
+  .login-logo{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:2rem}
+  .login-logo-icon{display:flex;align-items:flex-end}
+  .lc{
+    width:32px;height:40px;border-radius:6px;display:flex;align-items:center;
+    justify-content:center;font-family:'Noto Sans JP',sans-serif;font-weight:900;
+    font-size:15px;border:3px solid;color:#1a1a2e;background:var(--cream);margin-left:-7px;
+  }
+  .lc:first-child{border-color:var(--green);transform:rotate(-12deg);margin-left:0}
+  .lc:nth-child(2){border-color:var(--purple);transform:rotate(-3deg)}
+  .lc:last-child{border-color:var(--red);transform:rotate(8deg)}
+  .login-logo-text{font-size:1.6rem;font-weight:900;margin-left:8px}
+  .login-logo-text .ni{color:var(--purple)}.login-logo-text .bo{color:#fb923c}
+  .login-modal-box h2{text-align:center;font-size:1rem;font-weight:700;color:var(--text-muted);margin-bottom:1.8rem}
+  .lfield{margin-bottom:1.1rem}
+  .lfield label{display:block;font-size:.82rem;font-weight:800;color:var(--text-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em}
+  .lfield input{
+    width:100%;padding:12px 16px;border:2.5px solid var(--border);border-radius:12px;
+    font-family:'Nunito',sans-serif;font-size:1rem;font-weight:700;outline:none;
+    background:var(--bg);color:var(--text);transition:border .2s;
+  }
+  .lfield input:focus{border-color:var(--purple);background:var(--white)}
+  .login-btn{
+    width:100%;margin-top:.5rem;padding:13px;border:none;border-radius:12px;
+    background:var(--purple);color:white;font-family:'Nunito',sans-serif;
+    font-size:1.05rem;font-weight:900;cursor:pointer;transition:background .15s,transform .1s;
+  }
+  .login-btn:hover{background:var(--purple-dark)}
+  .login-btn:active{transform:scale(.98)}
+  .login-err{
+    background:var(--red-light);color:var(--red-dark);border-radius:10px;
+    padding:10px 14px;font-size:.88rem;font-weight:700;margin-top:1rem;
+    display:none;text-align:center;
+  }
+  .login-err.show{display:block}
+
+  /* NAV */
+  nav{
+    background:var(--white);border-bottom:2px solid var(--border);
+    padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;
+    height:64px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.06);
+  }
+  .logo{display:flex;align-items:center;gap:8px;text-decoration:none}
+  .logo-icon{display:flex;align-items:flex-end}
+  .logo-card{
+    width:24px;height:30px;border-radius:5px;display:flex;align-items:center;
+    justify-content:center;font-family:'Noto Sans JP',sans-serif;font-weight:900;
+    font-size:11px;border:2.5px solid;color:#1a1a2e;background:var(--cream);margin-left:-5px;
+  }
+  .logo-card:first-child{border-color:var(--green);transform:rotate(-12deg);margin-left:0}
+  .logo-card:nth-child(2){border-color:var(--purple);transform:rotate(-3deg)}
+  .logo-card:last-child{border-color:var(--red);transform:rotate(8deg)}
+  .logo-text{font-size:1.2rem;font-weight:900;margin-left:5px}
+  .logo-text .ni{color:var(--purple)}.logo-text .bo{color:#fb923c}
+  .nav-right{display:flex;align-items:center;gap:8px}
+  .nav-tabs{display:flex;gap:4px}
+  .nav-tab{
+    padding:7px 16px;border-radius:8px;border:none;background:transparent;
+    font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:700;
+    cursor:pointer;color:var(--text-muted);transition:all .15s;
+  }
+  .nav-tab:hover{background:var(--bg);color:var(--text)}
+  .nav-tab.active{background:var(--text);color:var(--white)}
+  .user-pill{
+    display:flex;align-items:center;gap:7px;background:var(--bg);
+    border:1.5px solid var(--border);border-radius:100px;padding:4px 12px 4px 5px;
+  }
+  .user-avatar{
+    width:26px;height:26px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:.68rem;font-weight:900;color:white;
+  }
+  .user-avatar.admin{background:var(--purple)}
+  .user-avatar.student{background:var(--green-dark)}
+  .user-name{font-size:.8rem;font-weight:800;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .logout-btn{
+    padding:5px 12px;border-radius:100px;border:1.5px solid var(--border);
+    background:transparent;font-family:'Nunito',sans-serif;font-size:.78rem;
+    font-weight:700;cursor:pointer;color:var(--text-muted);transition:all .15s;
+  }
+  .logout-btn:hover{border-color:var(--red);color:var(--red);background:var(--red-light)}
+  .nav-login-btn{
+    padding:7px 18px;border-radius:100px;border:2px solid var(--purple);
+    background:var(--purple);color:white;font-family:'Nunito',sans-serif;
+    font-size:.82rem;font-weight:800;cursor:pointer;transition:all .15s;
+  }
+  .nav-login-btn:hover{background:var(--purple-dark);border-color:var(--purple-dark)}
+
+  /* PAGES */
+  .page{display:none;padding:2rem;max-width:960px;margin:0 auto}
+  .page.active{display:block}
+
+  /* SEARCH */
+  .search-hero{text-align:center;padding:3rem 0 2rem}
+  .search-hero h1{font-size:2.2rem;font-weight:900;margin-bottom:.5rem}
+  .search-hero p{color:var(--text-muted);font-size:1rem}
+  .search-box{
+    display:flex;gap:12px;max-width:480px;margin:2rem auto;
+    background:var(--white);border:2.5px solid var(--border);border-radius:16px;
+    padding:8px 8px 8px 20px;box-shadow:var(--shadow);transition:border-color .2s;
+  }
+  .search-box:focus-within{border-color:var(--purple)}
+  .search-box input{
+    flex:1;border:none;outline:none;font-family:'Nunito',sans-serif;
+    font-size:1.1rem;font-weight:700;background:transparent;color:var(--text);
+  }
+  .search-box input::placeholder{color:#c4b5fd;font-weight:600}
+  .search-btn{
+    background:var(--purple);color:white;border:none;border-radius:10px;
+    padding:10px 24px;font-family:'Nunito',sans-serif;font-weight:800;
+    font-size:1rem;cursor:pointer;transition:background .15s;
+  }
+  .search-btn:hover{background:var(--purple-dark)}
+  .result-card{
+    background:var(--white);border-radius:20px;border:3.5px solid;
+    padding:2rem 2.5rem;margin:0 auto;max-width:640px;animation:popIn .2s ease-out;
+  }
+  .result-card.easy{border-color:var(--green)}
+  .result-card.hard{border-color:var(--red)}
+  .result-card.veryhard{border-color:var(--purple)}
+  @keyframes popIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+  .result-number{
+    display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.1em;
+    text-transform:uppercase;padding:4px 12px;border-radius:6px;margin-bottom:1rem;
+  }
+  .easy .result-number{background:var(--green-light);color:var(--green-dark)}
+  .hard .result-number{background:var(--red-light);color:var(--red-dark)}
+  .veryhard .result-number{background:var(--purple-light);color:var(--purple-dark)}
+  .result-difficulty{
+    float:right;font-size:.7rem;font-weight:900;letter-spacing:.1em;
+    padding:4px 10px;border-radius:6px;text-transform:uppercase;
+  }
+  .easy .result-difficulty{background:var(--green);color:white}
+  .hard .result-difficulty{background:var(--red);color:white}
+  .veryhard .result-difficulty{background:var(--purple);color:white}
+  .result-question{
+    font-family:'Noto Sans JP',sans-serif;font-size:1.3rem;font-weight:700;
+    color:var(--text-muted);margin-bottom:1.2rem;line-height:1.6;
+  }
+  .result-answer{
+    font-family:'Noto Sans JP',sans-serif;font-size:1.5rem;font-weight:900;line-height:1.7;
+  }
+  .easy .result-answer{color:var(--green-dark)}
+  .hard .result-answer{color:var(--red-dark)}
+  .veryhard .result-answer{color:var(--purple-dark)}
+  .not-found{text-align:center;padding:3rem;color:var(--text-muted)}
+  .not-found .big{font-size:3rem;margin-bottom:1rem}
+
+  /* DECK */
+  .deck-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+  .deck-header h2{font-size:1.5rem;font-weight:900}
+  .add-btn{
+    background:var(--text);color:white;border:none;border-radius:10px;
+    padding:10px 20px;font-family:'Nunito',sans-serif;font-weight:800;
+    font-size:.95rem;cursor:pointer;display:flex;align-items:center;gap:8px;
+  }
+  .add-btn:hover{opacity:.85}
+  .filter-row{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap}
+  .filter-btn{
+    padding:6px 16px;border-radius:100px;border:2.5px solid;font-family:'Nunito',sans-serif;
+    font-weight:800;font-size:.85rem;cursor:pointer;background:transparent;transition:all .15s;
+  }
+  .filter-btn.all{border-color:var(--text);color:var(--text)}
+  .filter-btn.all.active,.filter-btn.all:hover{background:var(--text);color:white}
+  .filter-btn.easy-f{border-color:var(--green);color:var(--green-dark)}
+  .filter-btn.easy-f.active,.filter-btn.easy-f:hover{background:var(--green);color:white}
+  .filter-btn.hard-f{border-color:var(--red);color:var(--red-dark)}
+  .filter-btn.hard-f.active,.filter-btn.hard-f:hover{background:var(--red);color:white}
+  .filter-btn.veryhard-f{border-color:var(--purple);color:var(--purple-dark)}
+  .filter-btn.veryhard-f.active,.filter-btn.veryhard-f:hover{background:var(--purple);color:white}
+  .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .fc{
+    background:var(--white);border-radius:16px;border:3px solid;
+    padding:1.2rem 1.4rem;position:relative;overflow:hidden;
+    transition:transform .15s,box-shadow .15s;
+  }
+  .fc:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.1)}
+  .fc.easy{border-color:var(--green)}.fc.hard{border-color:var(--red)}.fc.veryhard{border-color:var(--purple)}
+  .fc-accent{position:absolute;top:0;left:0;right:0;height:4px;border-radius:16px 16px 0 0}
+  .easy .fc-accent{background:var(--green)}.hard .fc-accent{background:var(--red)}.veryhard .fc-accent{background:var(--purple)}
+  .fc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem}
+  .fc-num{font-size:1.4rem;font-weight:900;color:var(--text-muted)}
+  .fc-badge{font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:5px}
+  .easy .fc-badge{background:var(--green-light);color:var(--green-dark)}
+  .hard .fc-badge{background:var(--red-light);color:var(--red-dark)}
+  .veryhard .fc-badge{background:var(--purple-light);color:var(--purple-dark)}
+  .fc-q{font-family:'Noto Sans JP',sans-serif;font-size:.85rem;color:var(--text-muted);margin-bottom:.5rem;line-height:1.5}
+  .fc-a{font-family:'Noto Sans JP',sans-serif;font-size:1rem;font-weight:700;line-height:1.5}
+  .easy .fc-a{color:var(--green-dark)}.hard .fc-a{color:var(--red-dark)}.veryhard .fc-a{color:var(--purple-dark)}
+  .fc-actions{display:flex;gap:8px;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--border)}
+  .fc-btn{
+    flex:1;padding:6px 0;border-radius:7px;border:1.5px solid;font-family:'Nunito',sans-serif;
+    font-weight:700;font-size:.8rem;cursor:pointer;background:transparent;transition:all .15s;
+  }
+  .fc-btn.edit{border-color:var(--border);color:var(--text-muted)}
+  .fc-btn.edit:hover{border-color:var(--text);color:var(--text);background:var(--bg)}
+  .fc-btn.del{border-color:var(--red-light);color:var(--red)}
+  .fc-btn.del:hover{background:var(--red-light)}
+  .readonly-notice{
+    background:var(--purple-light);border:1.5px solid var(--purple);border-radius:12px;
+    padding:12px 16px;margin-bottom:1.5rem;display:flex;align-items:center;gap:10px;
+    font-size:.9rem;font-weight:700;color:var(--purple-dark);
+  }
+  .empty-deck{
+    text-align:center;padding:4rem 2rem;color:var(--text-muted);
+    background:var(--white);border-radius:20px;border:2px dashed var(--border);
+  }
+  .empty-deck .big{font-size:2.5rem;margin-bottom:.8rem}
+
+  /* MODAL */
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(0,0,0,.4);
+    display:none;align-items:center;justify-content:center;z-index:200;
+    backdrop-filter:blur(4px);
+  }
+  .modal-bg.open{display:flex}
+  .modal{
+    background:var(--white);border-radius:20px;padding:2rem;width:min(520px,95vw);
+    box-shadow:0 20px 60px rgba(0,0,0,.2);animation:slideUp .2s ease-out;
+  }
+  @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .modal h3{font-size:1.2rem;font-weight:900;margin-bottom:1.5rem}
+  .field{margin-bottom:1rem}
+  .field label{display:block;font-size:.85rem;font-weight:700;color:var(--text-muted);margin-bottom:4px}
+  .field input,.field textarea,.field select{
+    width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:10px;
+    font-family:'Nunito',sans-serif;font-size:.95rem;outline:none;transition:border .2s;
+    background:var(--bg);color:var(--text);
+  }
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--purple)}
+  .field textarea{height:80px;resize:vertical;font-family:'Noto Sans JP','Nunito',sans-serif}
+  .modal-footer{display:flex;gap:10px;margin-top:1.5rem;justify-content:flex-end}
+  .btn-cancel{
+    padding:10px 20px;border-radius:10px;border:2px solid var(--border);
+    background:transparent;font-family:'Nunito',sans-serif;font-weight:700;
+    font-size:.9rem;cursor:pointer;color:var(--text-muted);
+  }
+  .btn-save{
+    padding:10px 24px;border-radius:10px;border:none;font-family:'Nunito',sans-serif;
+    font-weight:800;font-size:.9rem;cursor:pointer;color:white;background:var(--purple);
+  }
+  .btn-save:hover{background:var(--purple-dark)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN MODAL -->
+<div class="modal-bg" id="loginModalBg">
+  <div class="login-modal-box">
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <div class="lc">に</div><div class="lc">せ</div><div class="lc">い</div>
+      </div>
+      <div class="login-logo-text">
+        <span class="ni">NiSei</span> <span class="bo">Board</span>
+      </div>
+    </div>
+    <h2>Masuk dengan NIM dan Nama kamu</h2>
+    <div class="lfield">
+      <label>NIM</label>
+      <input type="text" id="loginNim" placeholder="Contoh: 235110600111001" autocomplete="off">
+    </div>
+    <div class="lfield">
+      <label>Nama</label>
+      <input type="text" id="loginNama" placeholder="Nama sesuai daftar" autocomplete="off">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Masuk →</button>
+    <div class="login-err" id="loginErr">NIM atau Nama tidak ditemukan. Coba lagi.</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <nav>
+    <a class="logo" href="#">
+      <div class="logo-icon">
+        <div class="logo-card">に</div><div class="logo-card">せ</div><div class="logo-card">い</div>
+      </div>
+      <div class="logo-text"><span class="ni">NiSei</span> <span class="bo">Board</span></div>
+    </a>
+    <div class="nav-right">
+      <div class="nav-tabs">
+        <button class="nav-tab active" onclick="showPage('search',this)">🔍 Search</button>
+        <button class="nav-tab" onclick="showPage('deck',this)">📚 Deck</button>
+      </div>
+      <div class="user-pill" id="userPill" style="display:none">
+        <div class="user-avatar" id="userAvatar"></div>
+        <span class="user-name" id="userNameDisplay"></span>
+      </div>
+      <button class="logout-btn" id="logoutBtn" onclick="doLogout()" style="display:none">Keluar</button>
+      <button class="nav-login-btn" id="loginNavBtn" onclick="openLoginModal()">Masuk</button>
+    </div>
+  </nav>
+
+  <div class="page active" id="page-search">
+    <div class="search-hero">
+      <h1>Ketik nomor kartu soalmu 🃏</h1>
+      <p>Masukkan nomor yang tertera di kartu fisik untuk melihat jawaban.</p>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Nomor kartu (misal: 1, 5, 12...)" maxlength="6">
+      <button class="search-btn" onclick="doSearch()">Cari →</button>
+    </div>
+    <div id="searchResult" style="margin-top:2rem"></div>
+  </div>
+
+  <div class="page" id="page-deck">
+    <div class="deck-header">
+      <h2>Deck Flashcard</h2>
+      <button class="add-btn" id="addCardBtn" onclick="openModal()" style="display:none">＋ Tambah Kartu</button>
+    </div>
+    <div id="readonlyNotice" class="readonly-notice" style="display:none">
+      🔒 Hanya Admin yang bisa mengedit deck. Silakan <a href="#" onclick="openLoginModal();return false;" style="color:var(--purple-dark);text-decoration:underline">masuk</a> sebagai Admin.
+    </div>
+    <div class="filter-row">
+      <button class="filter-btn all active" onclick="filterDeck('all',this)">Semua</button>
+      <button class="filter-btn easy-f" onclick="filterDeck('easy',this)">● EASY</button>
+      <button class="filter-btn hard-f" onclick="filterDeck('hard',this)">● HARD</button>
+      <button class="filter-btn veryhard-f" onclick="filterDeck('veryhard',this)">● VERY HARD</button>
+    </div>
+    <div class="cards-grid" id="deckGrid"></div>
+  </div>
+</div>
+
+<!-- MODAL (admin only) -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle">Tambah Kartu Baru</h3>
+    <div class="field">
+      <label>Nomor Kartu</label>
+      <input type="number" id="f-num" placeholder="Nomor unik (misal: 1)" min="1">
+    </div>
+    <div class="field">
+      <label>Tingkat Kesulitan</label>
+      <select id="f-diff">
+        <option value="easy">EASY (hijau)</option>
+        <option value="hard">HARD (merah)</option>
+        <option value="veryhard">VERY HARD (ungu)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Soal (tampil di kartu fisik)</label>
+      <textarea id="f-q" placeholder="Contoh: わたし の しゅみ は __ です"></textarea>
+    </div>
+    <div class="field">
+      <label>Jawaban</label>
+      <textarea id="f-a" placeholder="Contoh: どくしょ・スポーツ・おんがく・りょうり"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Batal</button>
+      <button class="btn-save" onclick="saveCard()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const USERS=[
+  {nim:'ADMIN',nama:'ADMIN',role:'admin'},
+  {nim:'225110600111002',nama:'ELIZA',role:'student'},
+  {nim:'235110600111001',nama:'SAFTA',role:'student'},
+  {nim:'235110600111002',nama:'NAUFAL',role:'student'},
+  {nim:'235110600111003',nama:'EKA',role:'student'},
+  {nim:'235110600111004',nama:'ARSY',role:'student'},
+  {nim:'235110600111005',nama:'DESI',role:'student'},
+  {nim:'235110600111007',nama:'KHODIJAH',role:'student'},
+  {nim:'235110600111008',nama:'DAMAR',role:'student'},
+  {nim:'235110600111009',nama:'RAYHAN',role:'student'},
+  {nim:'235110600111010',nama:'DELA',role:'student'},
+  {nim:'235110600111011',nama:'BRAMANTYO',role:'student'},
+  {nim:'235110600111014',nama:'HERU',role:'student'},
+  {nim:'235110600111015',nama:'HAFIZH',role:'student'},
+  {nim:'235110600111020',nama:'FIONA',role:'student'},
+  {nim:'235110600111021',nama:'FINDA',role:'student'},
+  {nim:'235110601111001',nama:'MARCIA',role:'student'},
+  {nim:'235110601111002',nama:'YUSUF',role:'student'},
+  {nim:'235110601111003',nama:'KHANSA',role:'student'},
+  {nim:'235110601111005',nama:'ADAM',role:'student'},
+  {nim:'235110601111006',nama:'NASYWA',role:'student'},
+  {nim:'235110601111009',nama:'LINTANG',role:'student'},
+  {nim:'235110601111010',nama:'ADINDHA',role:'student'},
+  {nim:'235110601111011',nama:'ALVIAN',role:'student'},
+  {nim:'235110601111013',nama:'CHAIRANI',role:'student'},
+  {nim:'235110601111016',nama:'DEDDY',role:'student'},
+];
+
+const STORAGE_KEY='nisei_cards';
+let cards=[];
+let editId=null;
+let currentFilter='all';
+let currentUser=null;
+
+function openLoginModal(){
+  document.getElementById('loginErr').classList.remove('show');
+  document.getElementById('loginNim').value='';
+  document.getElementById('loginNama').value='';
+  document.getElementById('loginModalBg').classList.add('open');
+  setTimeout(()=>document.getElementById('loginNim').focus(),100);
+}
+function closeLoginModal(){document.getElementById('loginModalBg').classList.remove('open');}
+
+function doLogin(){
+  const nim=document.getElementById('loginNim').value.trim().toUpperCase();
+  const nama=document.getElementById('loginNama').value.trim().toUpperCase();
+  const err=document.getElementById('loginErr');
+  const user=USERS.find(u=>u.nim===nim&&u.nama===nama);
+  if(!user){err.classList.add('show');return;}
+  err.classList.remove('show');
+  currentUser=user;
+  closeLoginModal();
+  const av=document.getElementById('userAvatar');
+  av.textContent=user.nama.charAt(0);
+  av.className='user-avatar '+(user.role==='admin'?'admin':'student');
+  document.getElementById('userNameDisplay').textContent=user.nama;
+  document.getElementById('userPill').style.display='flex';
+  document.getElementById('logoutBtn').style.display='';
+  document.getElementById('loginNavBtn').style.display='none';
+  updateDeckAccess();renderDeck();
+}
+
+function doLogout(){
+  currentUser=null;
+  document.getElementById('userPill').style.display='none';
+  document.getElementById('logoutBtn').style.display='none';
+  document.getElementById('loginNavBtn').style.display='';
+  document.getElementById('searchInput').value='';
+  document.getElementById('searchResult').innerHTML='';
+  updateDeckAccess();renderDeck();
+}
+
+function updateDeckAccess(){
+  const isAdmin=currentUser&&currentUser.role==='admin';
+  document.getElementById('addCardBtn').style.display=isAdmin?'flex':'none';
+  document.getElementById('readonlyNotice').style.display=isAdmin?'none':'flex';
+}
+
+document.getElementById('loginNim').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('loginNama').focus();});
+document.getElementById('loginNama').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+function showPage(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='deck')renderDeck();
+}
+
+function loadCards(){
+  try{const s=localStorage.getItem(STORAGE_KEY);cards=s?JSON.parse(s):getDefaultCards();}
+  catch{cards=getDefaultCards();}
+}
+function saveCards(){localStorage.setItem(STORAGE_KEY,JSON.stringify(cards));}
+function getDefaultCards(){return[
+  {id:1,num:1,diff:'easy',q:'わたし の しゅみ は __ です',a:'どくしょ / スポーツ / おんがく / りょうり'},
+  {id:2,num:2,diff:'hard',q:'A: あさごはん を （１）＿＿か。\nB: いいえ、あさごはん を （２）＿＿。',a:'（１）たべます\n（２）たべません'},
+  {id:3,num:3,diff:'veryhard',q:'マラン／は／いきます／わたし／に\n（並べ替え）',a:'わたし は マラン に いきます'},
+];}
+
+function doSearch(){
+  const val=document.getElementById('searchInput').value.trim();
+  const n=parseInt(val);
+  const result=document.getElementById('searchResult');
+  if(!val){result.innerHTML='';return;}
+  if(isNaN(n)){result.innerHTML=`<div class="not-found"><div class="big">❓</div><p>Masukkan angka nomor kartu ya!</p></div>`;return;}
+  const card=cards.find(c=>c.num===n);
+  if(!card){result.innerHTML=`<div class="not-found"><div class="big">🔎</div><p>Kartu nomor <strong>${n}</strong> belum ada di deck.</p></div>`;return;}
+  const label=card.diff==='easy'?'EASY':card.diff==='hard'?'HARD':'VERY HARD';
+  result.innerHTML=`<div class="result-card ${card.diff}">
+    <div><span class="result-number">Kartu #${card.num}</span><span class="result-difficulty">${label}</span></div>
+    <div class="result-question" style="margin-top:.5rem">${(card.q||'').replace(/\n/g,'<br>')}</div>
+    <div style="height:1px;background:var(--border);margin:.8rem 0"></div>
+    <div style="font-size:.75rem;font-weight:700;color:var(--text-muted);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.08em">Jawaban</div>
+    <div class="result-answer">${(card.a||'').replace(/\n/g,'<br>')}</div>
+  </div>`;
+}
+document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch();});
+
+function renderDeck(){
+  const isAdmin=currentUser&&currentUser.role==='admin';
+  const grid=document.getElementById('deckGrid');
+  let filtered=currentFilter==='all'?cards:cards.filter(c=>c.diff===currentFilter);
+  filtered=[...filtered].sort((a,b)=>a.num-b.num);
+  if(!filtered.length){
+    grid.innerHTML=`<div class="empty-deck" style="grid-column:1/-1"><div class="big">🃏</div><p>Belum ada kartu.<br>${isAdmin?'Klik <strong>＋ Tambah Kartu</strong> untuk mulai!':'Minta Admin untuk menambahkan kartu.'}</p></div>`;
+    return;
+  }
+  grid.innerHTML=filtered.map(c=>{
+    const label=c.diff==='easy'?'EASY':c.diff==='hard'?'HARD':'VERY HARD';
+    const actions=isAdmin?`<div class="fc-actions">
+      <button class="fc-btn edit" onclick="openModal(${c.id})">✏️ Edit</button>
+      <button class="fc-btn del" onclick="deleteCard(${c.id})">🗑 Hapus</button>
+    </div>`:'';
+    return `<div class="fc ${c.diff}">
+      <div class="fc-accent"></div>
+      <div class="fc-top"><span class="fc-num">#${c.num}</span><span class="fc-badge">${label}</span></div>
+      <div class="fc-q">${(c.q||'').replace(/\n/g,'<br>')||'<em>—</em>'}</div>
+      <div class="fc-a">${(c.a||'').replace(/\n/g,'<br>')||'<em>—</em>'}</div>
+      ${actions}
+    </div>`;
+  }).join('');
+}
+
+function filterDeck(f,btn){
+  currentFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDeck();
+}
+
+function openModal(id=null){
+  if(!currentUser||currentUser.role!=='admin')return;
+  editId=id;
+  document.getElementById('modalTitle').textContent=id?'Edit Kartu':'Tambah Kartu Baru';
+  if(id){
+    const c=cards.find(x=>x.id===id);
+    document.getElementById('f-num').value=c.num;
+    document.getElementById('f-diff').value=c.diff;
+    document.getElementById('f-q').value=c.q||'';
+    document.getElementById('f-a').value=c.a||'';
+  }else{
+    document.getElementById('f-num').value='';
+    document.getElementById('f-diff').value='easy';
+    document.getElementById('f-q').value='';
+    document.getElementById('f-a').value='';
+  }
+  document.getElementById('modalBg').classList.add('open');
+}
+
+function closeModal(){document.getElementById('modalBg').classList.remove('open');}
+
+function saveCard(){
+  if(!currentUser||currentUser.role!=='admin')return;
+  const num=parseInt(document.getElementById('f-num').value);
+  const diff=document.getElementById('f-diff').value;
+  const q=document.getElementById('f-q').value.trim();
+  const a=document.getElementById('f-a').value.trim();
+  if(!num||isNaN(num)){alert('Nomor kartu wajib diisi!');return;}
+  if(!a){alert('Jawaban wajib diisi!');return;}
+  if(editId){
+    const idx=cards.findIndex(c=>c.id===editId);
+    cards[idx]={...cards[idx],num,diff,q,a};
+  }else{
+    if(cards.find(c=>c.num===num)){alert(`Nomor kartu #${num} sudah ada!`);return;}
+    cards.push({id:Date.now(),num,diff,q,a});
+  }
+  saveCards();closeModal();renderDeck();
+}
+
+function deleteCard(id){
+  if(!currentUser||currentUser.role!=='admin')return;
+  if(!confirm('Hapus kartu ini?'))return;
+  cards=cards.filter(c=>c.id!==id);
+  saveCards();renderDeck();
+}
+
+document.getElementById('modalBg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+</script>
+</body>
+</html>
